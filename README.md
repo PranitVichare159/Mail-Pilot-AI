@@ -1,6 +1,6 @@
 # 📧 MailPilot AI – Local-First AI Email Automation System
 
-> An AI-powered email automation system that generates intelligent email replies using locally running AI models, with mandatory human approval before sending.
+> An AI-powered email automation system that generates intelligent email replies using locally running AI models, with mandatory human approval before sending.g
 
 ---
 
