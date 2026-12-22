@@ -203,7 +203,7 @@ Its local-first architecture helps reduce dependency on paid AI APIs while givin
 
 ---
 
-## 👨‍💻 Project Summary
+## 👨‍💻 The Project Summary
 
 MailPilot AI is a local-first AI email automation system designed to make email communication smarter, easier, and more controlled.
 
