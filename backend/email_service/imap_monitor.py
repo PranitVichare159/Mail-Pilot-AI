@@ -142,7 +142,6 @@ class ImapMonitorManager:
             uids = data[0].split() if data and data[0] else []
             recent_uids = uids[-10:]
             processed_uids = set(account.get("processed_uids", []))
-            newest_uid = recent_uids[-1].decode("ascii") if recent_uids else None
 
             for uid_bytes in recent_uids:
                 uid = uid_bytes.decode("ascii")
@@ -190,25 +189,24 @@ class ImapMonitorManager:
                     return history
                 update_json("email_history.json", [], append)
 
-                if uid == newest_uid:
-                    try:
-                        analysis = analyze_email(item)
+                try:
+                    analysis = analyze_email(item)
 
-                        def mark_analyzed(records):
-                            for record in records:
-                                if record["id"] == item["id"]:
-                                    record["analysis"] = analysis
-                                    record["processing_status"] = "Analyzed"
-                            return records
-                        update_json("email_history.json", [], mark_analyzed)
-                    except Exception as exc:
-                        def mark_analysis_error(records):
-                            for record in records:
-                                if record["id"] == item["id"]:
-                                    record["processing_status"] = "Analysis Failed"
-                                    record["analysis_error"] = str(exc)
-                            return records
-                        update_json("email_history.json", [], mark_analysis_error)
+                    def mark_analyzed(records):
+                        for record in records:
+                            if record["id"] == item["id"]:
+                                record["analysis"] = analysis
+                                record["processing_status"] = "Analyzed"
+                        return records
+                    update_json("email_history.json", [], mark_analyzed)
+                except Exception as exc:
+                    def mark_analysis_error(records):
+                        for record in records:
+                            if record["id"] == item["id"]:
+                                record["processing_status"] = "Analysis Failed"
+                                record["analysis_error"] = str(exc)
+                        return records
+                    update_json("email_history.json", [], mark_analysis_error)
 
                 processed_uids.add(uid)
                 publish_event("email_received", {
@@ -222,7 +220,10 @@ class ImapMonitorManager:
             def update_account(accounts):
                 for candidate in accounts:
                     if candidate["id"] == account["id"]:
-                        candidate["processed_uids"] = sorted(processed_uids)
+                        candidate["processed_uids"] = sorted(
+                            processed_uids,
+                            key=lambda value: int(value) if value.isdigit() else 0,
+                        )
                         account_history = [
                             record for record in read_json("email_history.json", [])
                             if record.get("account_id") == account["id"]

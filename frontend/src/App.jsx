@@ -455,7 +455,32 @@ function AdminConsole() {
                   username: (current.provider || "Gmail") === "Gmail" ? emailAddress : current.username,
                 }));
               }} required /></label>
-              <label>Email provider<select value={form.provider || "Gmail"} onChange={(event) => setForm({ ...form, provider: event.target.value })}><option>Gmail</option><option>Outlook</option><option>Custom</option></select></label>
+              <label>Email provider<select value={form.provider || "Gmail"} onChange={(event) => {
+                const provider = event.target.value;
+                setForm((current) => {
+                  const presets = {
+                    Gmail: {
+                      imap_server: "imap.gmail.com",
+                      imap_port: 993,
+                      smtp_server: "smtp.gmail.com",
+                      smtp_port: 587,
+                    },
+                    Outlook: {
+                      imap_server: "outlook.office365.com",
+                      imap_port: 993,
+                      smtp_server: "smtp.office365.com",
+                      smtp_port: 587,
+                    },
+                  };
+                  const preset = presets[provider];
+                  return {
+                    ...current,
+                    provider,
+                    ...(preset || {}),
+                    username: provider === "Gmail" ? (current.email_address || current.username) : current.username,
+                  };
+                });
+              }}><option>Gmail</option><option>Outlook</option><option>Custom</option></select></label>
               <div className="form-two-columns">
                 <label>IMAP server<input value={form.imap_server || ""} onChange={(event) => setForm({ ...form, imap_server: event.target.value })} required /></label>
                 <label>IMAP port<input type="number" value={form.imap_port || 993} onChange={(event) => setForm({ ...form, imap_port: Number(event.target.value) })} required /></label>
