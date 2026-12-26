@@ -41,14 +41,22 @@ def _record_failed_attempt(username: str) -> None:
         _failed_attempts.setdefault(key, []).append(datetime.now(timezone.utc))
 
 
+
 @router.post("/login/{role}")
-def login(role: str, payload: LoginRequest, response: Response) -> dict:
+def login(
+    role: str,
+    payload: LoginRequest,
+    request: Request,
+    response: Response
+) -> dict:
     if role not in ("user", "admin"):
         raise HTTPException(status_code=400, detail="Invalid role")
 
     _check_rate_limit(payload.username)
+
     filename = "admins.json" if role == "admin" else "users.json"
     accounts = read_json(filename, [])
+
     account = next(
         (
             item for item in accounts
@@ -58,9 +66,15 @@ def login(role: str, payload: LoginRequest, response: Response) -> dict:
         None,
     )
 
-    if not account or not verify_password(payload.password, account.get("password_hash", "")):
+    if not account or not verify_password(
+        payload.password,
+        account.get("password_hash", "")
+    ):
         _record_failed_attempt(payload.username)
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid username or password"
+        )
 
     token = create_session({
         "id": account.get("id", str(uuid.uuid4())),
@@ -68,14 +82,19 @@ def login(role: str, payload: LoginRequest, response: Response) -> dict:
         "full_name": account.get("full_name", account["username"]),
         "role": role,
     })
+
+    is_https = request.url.scheme == "https"
+
     response.set_cookie(
         key="mailpilot_session",
         value=token,
         httponly=True,
-        samesite="lax",
+        secure=is_https,
+        samesite="none" if is_https else "lax",
         max_age=28800,
         path="/",
     )
+
     return {
         "authenticated": True,
         "role": role,
@@ -85,7 +104,6 @@ def login(role: str, payload: LoginRequest, response: Response) -> dict:
             "full_name": account.get("full_name", account["username"]),
         },
     }
-
 
 @router.get("/me")
 def me(request: Request) -> dict:
