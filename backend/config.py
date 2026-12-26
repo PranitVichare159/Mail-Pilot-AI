@@ -10,7 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 class Settings(BaseSettings):
     app_name: str = "MailPilot AI"
     app_env: str = "development"
-    app_secret: str = "change-this-before-running-32-characters-minimum"
+    app_secret: str = "App_Secret"
     frontend_origin: str = "http://localhost:5173"
     ollama_host: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5:3b"
