@@ -27,16 +27,25 @@ import {
   Zap,
 } from "lucide-react";
 
+
+const API_BASE_URL = "https://mail-pilot-ai.onrender.com";
+
 async function authRequest(path, body, method) {
   const requestMethod = method || (body ? "POST" : "GET");
-  const response = await fetch(path, {
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     method: requestMethod,
     credentials: "include",
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
+
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.detail || "Authentication failed");
+
+  if (!response.ok) {
+    throw new Error(data.detail || `Request failed: ${response.status}`);
+  }
+
   return data;
 }
 
